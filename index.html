@@ -291,6 +291,21 @@ html[dir=rtl] .xl{text-underline-offset:5px}
 .bvn{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:6px 0}
 .bvn>div{background:var(--soft);border-radius:10px;padding:7px 9px;font-size:.82rem}
 .bvn small{color:var(--muted)}
+.story{border:2px solid var(--accent);background:linear-gradient(180deg,color-mix(in srgb,var(--accent) 10%,var(--card)),var(--card))}
+.story .sth{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.story .sth h2{margin:0}
+.lenx{display:flex;gap:4px;background:var(--soft);border-radius:99px;padding:3px}
+.lenx button{width:auto;margin:0;padding:6px 12px;border-radius:99px;font-size:.8rem;background:transparent;color:var(--muted)}
+.lenx button.on{background:var(--accent);color:var(--accent-ink)}
+.story h3{margin:16px 0 4px;color:var(--ink);font-size:1rem}
+.story p{margin:6px 0;font-size:.95rem;line-height:1.55}
+.story ul{margin:4px 0;padding-inline-start:20px}
+.story li{margin:5px 0;font-size:.93rem}
+.story .hl1{background:var(--soft);border-radius:12px;padding:10px 12px}
+.story .ol{font-size:.75rem;padding:1px 7px;border-radius:99px;background:var(--soft)}
+.story .ol.o0{color:var(--good)} .story .ol.o3{color:var(--hard)}
+.story .lg{display:none}
+.story.long .lg{display:revert}
 .foot{font-size:.78rem;color:var(--muted);text-align:center;margin-top:18px}
 .nav{display:flex;gap:8px;align-items:center;padding:10px}
 .nav button{width:52px;flex:none;margin:0;padding:8px 0;font-size:1.5rem;line-height:1}
@@ -386,9 +401,8 @@ html[dir=rtl] .xl{text-underline-offset:5px}
         <button id="nextDay" aria-label="Next day">›</button>
       </div>
       <button id="todayBtn" class="ghost hidden" data-ar="↺ العودة إلى اليوم">↺ Back to today</button>
-      <div class="card pred" id="pdDay"></div>
+      <div class="card story" id="rdDay"></div>
       <div class="card tlcard" id="tlDay"></div>
-      <div class="card decread" id="drDay"></div>
       <div class="card shcard" id="shDay"></div>
       <div class="card full hidden" id="fullDay"></div>
       <div class="card">
@@ -430,9 +444,8 @@ html[dir=rtl] .xl{text-underline-offset:5px}
       </div>
       <div class="wchips" id="weekChips" role="tablist" aria-label="Pick a week"></div>
       <button id="thisWeekBtn" class="ghost hidden" data-ar="↺ العودة إلى الأسبوع القادم">↺ Back to the upcoming week</button>
-      <div class="card pred" id="pdWeek"></div>
+      <div class="card story" id="rdWeek"></div>
       <div class="card tlcard" id="tlWeek"></div>
-      <div class="card decread" id="drWeek"></div>
       <div class="card shcard" id="shWeek"></div>
       <div class="card full hidden" id="fullWeek"></div>
       <div class="card"><h2 data-ar="توقعات الأسبوع">Week forecast</h2><p class="lead" id="weekSummary"></p></div>
@@ -452,9 +465,8 @@ html[dir=rtl] .xl{text-underline-offset:5px}
         <div class="lbl" id="monthLbl"></div>
         <button id="nextMonth" aria-label="Next month">›</button>
       </div>
-<div class="card pred" id="pdMonth"></div>
+<div class="card story" id="rdMonth"></div>
 <div class="card tlcard" id="tlMonth"></div>
-<div class="card decread" id="drMonth"></div>
 <div class="card shcard" id="shMonth"></div>
 <div class="card full hidden" id="fullMonth"></div>
       <div class="card"><h2 data-ar="توقعات الشهر">Month forecast</h2><p class="lead" id="monthSummary"></p></div>
@@ -476,9 +488,8 @@ html[dir=rtl] .xl{text-underline-offset:5px}
         <button id="nextYear" aria-label="Next year">›</button>
       </div>
       <div class="chips" id="yearChips"></div>
-<div class="card pred" id="pdYear"></div>
+<div class="card story" id="rdYear"></div>
 <div class="card tlcard" id="tlYear"></div>
-<div class="card decread" id="drYear"></div>
 <div class="card shcard" id="shYear"></div>
 <div class="card full hidden" id="fullYear"></div>
       <div class="card"><h2 id="yearHead">Year forecast</h2><p class="lead" id="yearSummary"></p></div>
@@ -991,7 +1002,9 @@ function speechText(){
   else if(tab==="chart") t=[txt("chartTitle")+".",txt("big3Text"),L("Planet journeys.","رحلات الكواكب."),txt("moveList").replace(/←/g,"").replace(/→/g,""),L("Your planets.","كواكبك."),txt("planetList"),L("Your 12 houses.","بيوتك الاثنا عشر."),txt("houseList")];
   else t=[...document.querySelectorAll("#t-learn p, #t-learn li")].map(e=>e.innerText);
   const drId={today:"drDay",week:"drWeek",month:"drMonth",year:"drYear"}[tab]; if(drId&&$(drId)) t.splice(1,0,txt(drId));
+  const rdId={today:"rdDay",week:"rdWeek",month:"rdMonth",year:"rdYear"}[tab];
   const tlId={today:"tlDay",week:"tlWeek",month:"tlMonth",year:"tlYear"}[tab]; if(tlId&&$(tlId)) t.splice(1,0,[...document.querySelectorAll("#"+tlId+" .tl")].filter(e=>e.style.display!=="none").slice(0,12).map(e=>e.innerText).join(". "));
+  if(rdId&&$(rdId)) t.splice(1,0,txt(rdId).replace(/(Medium|Long|متوسط|مفصّل)\n/g,""));
   const pdId={today:"pdDay",week:"pdWeek",month:"pdMonth",year:"pdYear"}[tab]; if(pdId&&$(pdId)) t.splice(1,0,txt(pdId));
   const shId={today:"shDay",week:"shWeek",month:"shMonth",year:"shYear"}[tab]; if(shId&&$(shId+"-list")) t.splice(2,0,L("Planet shadows. ","ظلال الكواكب. ")+txt(shId+"-list"));
   const fullId={today:"fullDay",week:"fullWeek",month:"fullMonth",year:"fullYear",chart:"fullChart"}[tab];
@@ -1990,6 +2003,99 @@ function decanSection(D,J,kind){
     ${kind==="year"?"":`<p class="small"><b>${L("Season decan:","وجه الموسم:")}</b> ${L("the Sun is in","الشمس في")} ${decanLabel(sd)}: ${decanMeaning(sd)}</p>`}`;
 }
 
+// ---------- Full Reading: one connected story per period ----------
+let storyLen="medium"; try{ if(localStorage.getItem("horoscope-len")==="long") storyLen="long"; }catch(e){}
+function collectEvents(D,J,kind){
+  const ev=[], big4=["Sun","Moon","Ascendant","Midheaven"], SLOW=["Jupiter","Saturn","Uranus","Neptune"];
+  J.forEach(x=>{
+    x.ing.forEach(e=>{ if(x.k==="Moon"&&kind!=="day"&&kind!=="week") return; ev.push({ms:exactIngress(x.k,e.ms,e.sign,D.step),f:"move",x,e,w:SLOW.includes(x.k)?3:x.k==="Moon"?1:2}); });
+    x.st.forEach(e=>ev.push({ms:e.ms,f:"turn",x,e,w:SLOW.includes(x.k)?3:2.5}));
+    x.contacts.forEach(c=>{ if(x.k==="Moon"&&kind!=="day"&&kind!=="week") return;
+      if(kind==="year"&&!(["Mars",...SLOW].includes(x.k)&&big4.includes(c.n.k)&&c.a.a!==60)) return;
+      ev.push({ms:exactHit(x.k,c.ms,c.n,c.a,D.step),f:"hit",x,c,w:(SLOW.includes(x.k)?2:1)+(big4.includes(c.n.k)?.6:0)+(c.a.t==="easy"?0:.4)}); });
+  });
+  const S=D.samples, PH=kind==="year"?[0,180]:[0,180];
+  for(let i=1;i<S.length;i++){ const eA=norm(S[i-1].pos[1].lon-S[i-1].pos[0].lon), eB=norm(S[i].pos[1].lon-S[i].pos[0].lon);
+    PH.forEach(tg=>{ const a=wrap180(eA-tg), b=wrap180(eB-tg); if(!(a<0&&b>=0&&b-a<120)) return;
+      const jd=refinePhase(jdFromUTCms(S[i-1].ms),jdFromUTCms(S[i].ms),tg), ml=moonLon(jd), nd=nodeLon(jd), dn=Math.min(sep(ml,nd),sep(ml,nd+180));
+      ev.push({ms:msFromJd(jd),f:"moon",ph:tg,ecl:tg===0?dn<15.4:dn<11.8,lon:ml,w:2}); }); }
+  return ev.sort((a,b)=>a.ms-b.ms);
+}
+function storyHtml(D,J,kind){
+  const HEV=L(HEV_EN,HEV_AR), PEF=L(PEF_EN,PEF_AR), NEX=L(NEX_EN,NEX_AR), P=predictAll(D,J,kind), EV=collectEvents(D,J,kind);
+  const per={day:L("today","اليوم"),week:L("this week","هذا الأسبوع"),month:L("this month","هذا الشهر"),year:L("this year","هذه السنة")}[kind];
+  const Per=per.charAt(0).toUpperCase()+per.slice(1);
+  const fd=ms=>{const d=new Date(ms); return kind==="day"?d.toLocaleTimeString(LOC(),{hour:"numeric",minute:"2-digit"}):d.toLocaleDateString(LOC(),{weekday:"short",month:"short",day:"numeric"});};
+  const lg=h=>`<span class="lg">${h}</span>`, lgb=h=>`<div class="lg">${h}</div>`;
+  const items=P.items.filter(i=>!i.x.moonRing).sort((a,b)=>b.score-a.score);
+  // overall tone
+  const tone=P.areas.reduce((s,a)=>s+(1.5-a.o),0);
+  const noun={day:L("day","يوم"),week:L("week","أسبوع"),month:L("month","شهر"),year:L("year","سنة")}[kind];
+  const ASPV={Conjunction:"joins",Sextile:"makes a sextile to",Square:"squares",Trine:"makes a trine to",Opposition:"opposes"};
+  const lc1=t=>LANG==="ar"?t:t.charAt(0).toLowerCase()+t.slice(1);
+  const andList=a=>a.length<2?a.join(""):a.slice(0,-1).join(L(", ","، "))+L(" and "," و")+a[a.length-1];
+  const toneTxt=tone>1.5?L("a supportive, opening","فترة داعمة ومنفتحة"):tone>-1.5?L("a mixed, two-sided","فترة مختلطة بوجهين"):L("a demanding, testing","فترة مُتعبة ومُختبِرة");
+  const mid=D.samples[Math.floor(D.samples.length/2)].pos, sd=decanOf(mid[0].lon);
+  const retros=PL.filter((p,j)=>D.samples.some(s=>s.pos[j].retro)).map(p=>p.k);
+  const el0=norm(D.samples[0].pos[1].lon-D.samples[0].pos[0].lon), phN=L(["New Moon","Waxing Crescent","First Quarter","Waxing Gibbous","Full Moon","Waning Gibbous","Last Quarter","Waning Crescent"],["القمر الجديد","هلال متزايد","التربيع الأول","أحدب متزايد","البدر","أحدب متناقص","التربيع الأخير","هلال متناقص"])[Math.floor(norm(el0+22.5)/45)%8];
+  // headline: house with most weight
+  const hw=Array(13).fill(0), hwho=Array.from({length:13},()=>[]);
+  items.forEach(i=>{ hw[i.mh]+=i.score; hwho[i.mh].push(i.x.k); });
+  EV.forEach(o=>{ if(o.f==="move"&&o.x.k!=="Moon"){ hw[o.e.h]+=o.w*.6; if(!hwho[o.e.h].includes(o.x.k)) hwho[o.e.h].push(o.x.k); } if(o.f==="moon"){ const h=house(o.lon); hw[h]+=.6; } });
+  const H=hw.indexOf(Math.max(...hw.slice(1))), who=hwho[H].slice(0,3);
+  const top=items.slice(0,3);
+  let s=`<div class="sth"><h2>📜 ${L("Full Reading","القراءة الكاملة")}</h2><div class="lenx"><button data-l="medium" class="${storyLen==="medium"?"on":""}">${L("Medium","متوسط")}</button><button data-l="long" class="${storyLen==="long"?"on":""}">${L("Long","مفصّل")}</button></div></div>`;
+  // 1 energy
+  s+=`<h3>🌌 ${L("The energy","الطاقة")}</h3><p>${L(`${Per} is ${toneTxt} ${noun} for you. The Sun is in ${SIGNS[sd.s]}'s ${ORDW(sd.d)} decan (${SIGN_KW[SIGNS[sd.sub]]}), and the Moon starts in its ${phN} phase.`,`${per} ${toneTxt} بالنسبة لك. الشمس في الوجه ${ORDW(sd.d)} من ${SIGNS[sd.s]} (${SIGN_KW[SIGNS[sd.sub]]})، والقمر يبدأ في طور ${phN}.`)}${retros.length?L(` ${andList(retros)} ${retros.length>1?"are":"is"} retrograde for part of this time, so some things move slower or come back for a second look.`,` ${andList(retros)} ${retros.length>1?"متراجعة":"متراجع"} خلال جزء من هذا الوقت، فبعض الأمور تتباطأ أو تعود لنظرة ثانية.`):""}${lg(L(` Overall, the areas that feel best are ${P.areas.filter(a=>a.o<=1).map(a=>a.k).join(", ")||"few"}, and the ones that need care are ${P.areas.filter(a=>a.o>=2).map(a=>a.k).join(", ")||"few"}.`,` عموماً، أفضل المجالات: ${P.areas.filter(a=>a.o<=1).map(a=>AREA_AR[a.k]).join("، ")||"قليلة"}، والتي تحتاج عناية: ${P.areas.filter(a=>a.o>=2).map(a=>AREA_AR[a.k]).join("، ")||"قليلة"}.`))}</p>`;
+  // 2 headline
+  s+=`<h3>🎯 ${L("The headline","العنوان الرئيسي")}</h3><p class="hl1">${L(`<b>Your ${HEV[H-1].a} is the story of ${per}.</b> ${who.length>2?`${andList(who)} all point there.`:who.length===2?`${andList(who)} both point there.`:who.length?`${who[0]} leads it.`:""} Expect ${HEV[H-1].x}.`,`<b>${HEV[H-1].a} هي قصة ${per}.</b> ${who.length>1?`${andList(who)} كلها تشير إلى هناك.`:who.length?`${who[0]} يقودها.`:""} توقّع ${HEV[H-1].x}.`)}</p>`;
+  // 3 connecting the dots
+  const con=L(["First,","At the same time,","On top of that,","And then,"],["أولاً،","وفي الوقت نفسه،","وفوق ذلك،","ثم،"]);
+  let dots=top.map((it,i)=>{ const f=it.top[0], fm=f?exactHit(it.x.k,f.ms,f.n,f.a,D.step):0; return `${con[i]} ${lc1(it.t)}${f?L(` The key moment: ${fd(fm)}, when ${it.x.k} ${ASPV[f.a.n]} your ${f.n.k}, touching ${NEX[f.n.k]}.`,` اللحظة المفتاحية: ${fd(fm)}، حين يشكّل ${it.x.k} ${f.a.n.toLowerCase()} مع ${f.n.k} لديك، فيلامس ${NEX[f.n.k]}.`):""}`; });
+  const pairs=[]; for(let i=0;i<top.length;i++) for(let j=i+1;j<top.length;j++) if(top[i].mh===top[j].mh) pairs.push(L(`${top[i].x.k} and ${top[j].x.k} work on the same area (your ${HEV[top[i].mh-1].a}), so this theme is doubled: it won't go unnoticed.`,`${top[i].x.k} و${top[j].x.k} يعملان على المجال نفسه (${HEV[top[i].mh-1].a})، فهذا الموضوع مضاعف ولن يمرّ دون أن تلاحظه.`));
+  if(!NAT.decS) NAT.decS=decStarts();
+  const decHits=[]; J.forEach(x=>{ if(x.moonRing) return; NAT.decS.forEach(d=>{ const i=x.lons.findIndex(l=>norm(l-d.start)<10), dn=d.k==="Ascendant"?L("Rising","طالعك"):d.k==="Sun"?L("Sun","شمسك"):L("Moon","قمرك"); if(i===0) decHits.push(L(`${x.k} is inside your ${dn} decan ${per}: this one is personal.`,`${x.k} داخل وجه ${dn} ${per}: هذا شخصي جداً.`)); else if(i>0) decHits.push(L(`${x.k} enters your ${dn} decan ${kind==="day"?"at":"on"} ${fd(D.samples[i].ms)}: this one is personal.`,`${x.k} يدخل وجه ${dn} في ${fd(D.samples[i].ms)}: هذا شخصي جداً.`)); }); });
+  const nm=EV.find(o=>o.f==="moon"&&o.ph===0), fm=EV.find(o=>o.f==="moon"&&o.ph===180);
+  const moonLink=[]; if(nm) moonLink.push(L(`The New Moon on ${fd(nm.ms)} in your ${HEV[house(nm.lon)-1].a} is your reset button: ${house(nm.lon)===H?"right on the headline theme, so start fresh there":"plant a seed there while the main story plays out"}.`,`القمر الجديد في ${fd(nm.ms)} في ${HEV[house(nm.lon)-1].a} هو زر إعادة الضبط: ${house(nm.lon)===H?"مباشرة على الموضوع الرئيسي، فابدأ من جديد هناك":"ازرع بذرة هناك بينما تتكشّف القصة الرئيسية"}.`));
+  if(fm) moonLink.push(L(`The Full Moon on ${fd(fm.ms)} lights up your ${HEV[house(fm.lon)-1].a}: results and emotions peak there.`,`البدر في ${fd(fm.ms)} يضيء ${HEV[house(fm.lon)-1].a}: النتائج والمشاعر تبلغ ذروتها هناك.`));
+  s+=`<h3>🔗 ${L("Connecting the dots","ربط النقاط")}</h3><p>${dots.join(" ")}</p>${pairs.length?`<p>${pairs.join(" ")}</p>`:""}${moonLink.length?`<p>${moonLink.join(" ")}</p>`:""}${decHits.length?`<p>🎯 ${decHits.slice(0,storyLen==="long"?6:2).join(" ")}</p>`:""}`;
+  if(items.length>3) s+=lgb(`<p>${items.slice(3,7).map(it=>it.t).join(" ")}</p>`);
+  // 4 careful
+  const hard=EV.filter(o=>(o.f==="hit"&&o.c.a.t==="hard")||(o.f==="turn"&&o.e.retro)).sort((a,b)=>b.w-a.w);
+  const careTxt=o=>o.f==="hit"?L(`<b>${fd(o.ms)}</b>: ${o.x.k} ${ASPV[o.c.a.n]} your ${o.c.n.k}. Friction around ${NEX[o.c.n.k]} may show up. ${PEF[o.x.k].av?`Avoid ${PEF[o.x.k].av.toLowerCase()}`:""}`,`<b>${fd(o.ms)}</b>: ${o.x.k} ${o.c.a.n.toLowerCase()} مع ${o.c.n.k} لديك. قد يظهر احتكاك حول ${NEX[o.c.n.k]}. تجنّب ${PEF[o.x.k].av}`)
+    :L(`<b>${fd(o.ms)}</b>: ${o.x.k} turns backward in your ${HEV[house(lonOf(o.x.k,jdFromUTCms(o.ms)))-1].a}. Delays and redos start there; don't launch anything new in that area.`,`<b>${fd(o.ms)}</b>: ${o.x.k} يبدأ التراجع في ${HEV[house(lonOf(o.x.k,jdFromUTCms(o.ms)))-1].a}. تبدأ التأخيرات وإعادة العمل هناك؛ لا تطلق جديداً في هذا المجال.`);
+  const nC=storyLen==="long"?6:3;
+  s+=`<h3>⚠️ ${L("Be careful of","انتبه من")}</h3>${hard.length?`<ul>${hard.slice(0,nC).sort((a,b)=>a.ms-b.ms).map(o=>`<li>${careTxt(o)}</li>`).join("")}</ul>`:""}${P.warn.length?`<p class="small">${kind==="day"?L("Hours to go easy:","ساعات للتمهّل:"):L("Days to go easy:","أيام للتمهّل:")} ${P.warn.map(w=>w.d).join(L(", ","، "))}.</p>`:""}${!hard.length&&!P.warn.length?`<p>${L("No major warnings. A calm stretch.","لا تحذيرات كبيرة. فترة هادئة.")}</p>`:""}`;
+  // 5 opportunities
+  const good=EV.filter(o=>(o.f==="hit"&&(o.c.a.t==="easy"||(o.c.a.t==="conj"&&(NATURE[o.x.k]||0)>0)))||(o.f==="move"&&["Venus","Jupiter"].includes(o.x.k))||(o.f==="turn"&&!o.e.retro)).sort((a,b)=>b.w-a.w);
+  const oppTxt=o=>o.f==="hit"?L(`<b>${fd(o.ms)}</b>: ${o.x.k} ${ASPV[o.c.a.n]} your ${o.c.n.k}: a lucky push for ${NEX[o.c.n.k]}. ${PEF[o.x.k].do}`,`<b>${fd(o.ms)}</b>: ${o.x.k} ${o.c.a.n.toLowerCase()} مع ${o.c.n.k} لديك: دفعة حظ في ${NEX[o.c.n.k]}. ${PEF[o.x.k].do}`)
+    :o.f==="move"?L(`<b>${fd(o.ms)}</b>: ${o.x.k} enters your ${HEV[o.e.h-1].a}. ${PEF[o.x.k].f} ${HEV[o.e.h-1].a}: ${HEV[o.e.h-1].x}.`,`<b>${fd(o.ms)}</b>: ${o.x.k} يدخل ${HEV[o.e.h-1].a}. ${PEF[o.x.k].f} ${HEV[o.e.h-1].a}: ${HEV[o.e.h-1].x}.`)
+    :L(`<b>${fd(o.ms)}</b>: ${o.x.k} turns forward. Green light to restart what was stuck.`,`<b>${fd(o.ms)}</b>: ${o.x.k} يعود للأمام. ضوء أخضر لإعادة إطلاق ما كان عالقاً.`);
+  s+=`<h3>🍀 ${L("Opportunities","الفرص")}</h3>${good.length?`<ul>${good.slice(0,nC).sort((a,b)=>a.ms-b.ms).map(o=>`<li>${oppTxt(o)}</li>`).join("")}</ul>`:""}${P.lucky.length?`<p class="small">${kind==="day"?L("Best hours to act:","أفضل الساعات للتحرك:"):L("Best days to act:","أفضل الأيام للتحرك:")} ${P.lucky.map(w=>w.d).join(L(", ","، "))}.</p>`:""}`;
+  // 6 life areas
+  const order=["Love","Work","Money","Health","Family","Travel"], OL=OUTL();
+  s+=`<h3>🧭 ${L("Your life areas","مجالات حياتك")}</h3>`+order.map(k=>{ const a=P.areas.find(z=>z.k===k); if(!a) return ""; if(k==="Travel"&&storyLen!=="long") return "";
+    return `<p><b>${a.ic} ${L(k,AREA_AR[k])} · <span class="ol o${a.o}">${OL[a.o]}</span></b> ${a.txt}${a.why.length?lg(` <span class="small">${L("Because","السبب:")} ${a.why.join(L("; ","؛ "))}.</span>`):""}</p>`; }).join("");
+  // 7 how it unfolds
+  const segs=[];
+  if(kind==="day"){ [[0,12,L("Morning","الصباح")],[12,18,L("Afternoon","بعد الظهر")],[18,24,L("Evening","المساء")]].forEach(([a,b,n])=>segs.push({n,a:D.t0+a*3600000,b:D.t0+b*3600000})); }
+  else if(kind==="week"){ for(let i=0;i<6;i+=2) segs.push({n:new Date(D.t0+i*DAY).toLocaleDateString(LOC(),{weekday:"short"})+" – "+new Date(D.t0+(i+1)*DAY).toLocaleDateString(LOC(),{weekday:"short"}),a:D.t0+i*DAY,b:D.t0+(i+2)*DAY}); }
+  else if(kind==="month"){ const y=new Date(D.t0); [[1,7],[8,14],[15,21],[22,31]].forEach(([a,b],i)=>segs.push({n:L(`Week ${i+1}`,`الأسبوع ${i+1}`)+` (${a}–${Math.min(b,new Date(y.getFullYear(),y.getMonth()+1,0).getDate())})`,a:new Date(y.getFullYear(),y.getMonth(),a).getTime(),b:new Date(y.getFullYear(),y.getMonth(),b+1).getTime()})); }
+  else { const y=new Date(D.t0).getFullYear(); if(storyLen==="long") for(let m=0;m<12;m++) segs.push({n:new Date(y,m,1).toLocaleDateString(LOC(),{month:"long"}),a:new Date(y,m,1).getTime(),b:new Date(y,m+1,1).getTime()}); else [[0,L("Jan – Mar","يناير – مارس")],[3,L("Apr – Jun","أبريل – يونيو")],[6,L("Jul – Sep","يوليو – سبتمبر")],[9,L("Oct – Dec","أكتوبر – ديسمبر")]].forEach(([m,n])=>segs.push({n,a:new Date(y,m,1).getTime(),b:new Date(y,m+3,1).getTime()})); }
+  const evTxt=o=>o.f==="move"?L(`${o.x.k} enters your ${HEV[o.e.h-1].a}`,`${o.x.k} يدخل ${HEV[o.e.h-1].a}`):o.f==="turn"?(o.e.retro?L(`${o.x.k} turns backward`,`${o.x.k} يتراجع`):L(`${o.x.k} turns forward`,`${o.x.k} يعود للأمام`)):o.f==="hit"?(o.c.a.t==="hard"?L(`friction: ${o.x.k} ${o.c.a.n.toLowerCase()} your ${o.c.n.k}`,`احتكاك: ${o.x.k} ${o.c.a.n.toLowerCase()} مع ${o.c.n.k}`):L(`support: ${o.x.k} ${o.c.a.n.toLowerCase()} your ${o.c.n.k}`,`دعم: ${o.x.k} ${o.c.a.n.toLowerCase()} مع ${o.c.n.k}`)):(o.ph===0?L(`New Moon in your ${HEV[house(o.lon)-1].a}`,`قمر جديد في ${HEV[house(o.lon)-1].a}`):L(`Full Moon in your ${HEV[house(o.lon)-1].a}`,`بدر في ${HEV[house(o.lon)-1].a}`));
+  s+=`<h3>📅 ${L("How it unfolds","كيف تتكشّف الأحداث")}</h3>`+segs.map(g=>{ const es=EV.filter(o=>o.ms>=g.a&&o.ms<g.b).sort((a,b)=>b.w-a.w).slice(0,storyLen==="long"?4:2).sort((a,b)=>a.ms-b.ms);
+    let mood=""; if(kind==="day"||kind==="week"){ const smp=D.samples.find(sm=>sm.ms>=g.a+(g.b-g.a)/2-D.step*DAY/2); if(smp){ const mh=house(smp.pos[1].lon); mood=L(` Moon in your ${HEV[mh-1].a}.`,` القمر في ${HEV[mh-1].a}.`);} }
+    return `<p><b>${g.n}:</b> ${es.length?es.map(o=>`${evTxt(o)} (${fd(o.ms)})`).join(L("; ","؛ "))+".":L("Steady, nothing major.","مستقر، لا شيء كبير.")}${mood}</p>`; }).join("");
+  // 8 closing
+  const lead=top[0];
+  s+=`<h3>✨ ${L("Closing message","الرسالة الختامية")}</h3><p class="hl1">${L(`${Per}, put your energy into your ${HEV[H-1].a}.${lead?` ${PEF[lead.x.k].do} Avoid ${PEF[lead.x.k].av.toLowerCase()}`:""} ${tone>-1.5?"Doors are there for you if you show up.":"It's a testing time, but what you build now lasts."}`,`${per}، ضع طاقتك في ${HEV[H-1].a}.${lead?` ${PEF[lead.x.k].do} تجنّب ${PEF[lead.x.k].av}`:""} ${tone>-1.5?"الأبواب مفتوحة لك إذا حضرت.":"إنها فترة اختبار، لكن ما تبنيه الآن يدوم."}`)}</p>
+   <p class="small">${L("Built from your exact chart, decans and every planet move. Astrology shows likely themes and timing, so use it as a guide.","مبنية على خريطتك الدقيقة وأوجهك وكل حركات الكواكب. التنجيم يُظهر المواضيع والتوقيت المحتمل، فاستخدمه كدليل.")}</p>`;
+  return s;
+}
+function bindStory(id){ const box=$(id); if(!box) return; box.classList.toggle("long",storyLen==="long");
+  box.querySelectorAll(".lenx button").forEach(b=>b.onclick=e=>{ e.stopPropagation(); storyLen=b.dataset.l; try{localStorage.setItem("horoscope-len",storyLen);}catch(err){}
+    ["rdDay","rdWeek","rdMonth","rdYear"].forEach(r=>{ const st=SHST[{rdDay:"shDay",rdWeek:"shWeek",rdMonth:"shMonth",rdYear:"shYear"}[r]]; if(st&&$(r)){ $(r).innerHTML=storyHtml(st.D,st.J,st.D.kind); bindStory(r); } }); }); }
+
 // ---------- Important days timeline ----------
 const STN_EN={
  Mercury:{r:"Mercury backward: messages, tech, travel plans and paperwork go haywire. Old contacts reappear",d:"Mercury forward: messages, deals and tech flow again. Decisions you held back can be made",e:"talks, documents and devices"},
@@ -2395,6 +2501,7 @@ function renderShadow(id,t0,t1,kind){
   };
   const dr={shDay:"drDay",shWeek:"drWeek",shMonth:"drMonth",shYear:"drYear"}[id]; if(dr&&$(dr)) $(dr).innerHTML=decanReading(D,J,kind);
   const pd={shDay:"pdDay",shWeek:"pdWeek",shMonth:"pdMonth",shYear:"pdYear"}[id]; if(pd&&$(pd)) $(pd).innerHTML=predictHtml(D,J,kind);
+  const rd={shDay:"rdDay",shWeek:"rdWeek",shMonth:"rdMonth",shYear:"rdYear"}[id]; if(rd&&$(rd)){ $(rd).innerHTML=storyHtml(D,J,kind); bindStory(rd); }
   const tlid={shDay:"tlDay",shWeek:"tlWeek",shMonth:"tlMonth",shYear:"tlYear"}[id]; if(tlid&&$(tlid)){ $(tlid).innerHTML=timelineHtml(D,J,kind); bindTl(tlid); }
   shadowNow(id);
 }
