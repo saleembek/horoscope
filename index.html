@@ -227,6 +227,13 @@ html[dir=rtl] .xl{text-underline-offset:5px}
 .shplay input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;border-radius:50%;background:var(--accent);border:3px solid var(--card);box-shadow:0 1px 4px rgba(0,0,0,.3)}
 .shplay input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:var(--accent);border:3px solid var(--card)}
 .shplay .lbl2{min-width:96px;text-align:center;font-size:.85rem;font-weight:600}
+.othbox{margin:10px 0;padding-top:8px;border-top:1px dashed var(--line)}
+.othf{display:flex;flex-wrap:wrap;gap:8px 14px;margin:6px 0}
+.othf select{font:inherit;padding:5px 8px;border-radius:10px;border:1px solid var(--line);background:var(--soft);color:var(--ink)}
+.othc{background:var(--soft);border-radius:12px;padding:8px 10px;margin:6px 0}
+table.oth td i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-inline-end:4px}
+table.oth td.th{color:var(--muted);font-weight:700}
+table.oth th small{font-weight:400}
 .shleg{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:4px 0 6px}
 .shleg span{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:99px;background:var(--soft);font-size:.9rem}
 .shleg i,.jr .jh i{display:inline-block;width:10px;height:10px;border-radius:50%}
@@ -1542,6 +1549,7 @@ function drawWheel(){
         <text x="${x}" y="${y}" text-anchor="middle" dominant-baseline="central" font-size="17" fill="${pc}" data-x="p:${p.k}">${p.g}</text>
         <text x="${nx}" y="${ny}" text-anchor="middle" dominant-baseline="central" font-size="8" fill="${c('--muted')}" pointer-events="none">${p.k}${p.retro&&wheelMode!=="now"?" ℞":""}${wheelMode==="now"?(p.retro?" ←":" →"):""}</text>${left[p.k]?`<text x="${nx}" y="${ny+10}" text-anchor="middle" dominant-baseline="central" font-size="7.5" font-weight="700" fill="${pc}" pointer-events="none">${left[p.k]} ${L("left","باقٍ")}</text>`:""}`;
   });
+  s+=sliceNums(pt,rS-8,c,placed.flatMap(p=>{const [x,y]=pt(p.lon,LV[p.lv]); return [{x,y:y-4},{x,y:y+12},{x:x-12,y:y+12},{x:x+12,y:y+12}];}),20);
   $("wheel").innerHTML=s;
   renderLegend(wheelPlanets());
   showHouse(selHouse);
@@ -2442,7 +2450,7 @@ function shadowSvg(id,D,J){
   const css=getComputedStyle(document.documentElement), c=n=>css.getPropertyValue(n).trim();
   const pt=(lon,r)=>{const a=(180+(lon-base))*D2R; return [+(cx+r*Math.cos(a)).toFixed(1), +(cy-r*Math.sin(a)).toFixed(1)];};
   const sector=(l0,l1,r0,r1)=>{const [a,b]=pt(l0,r1),[e,f]=pt(l1,r1),[g,h]=pt(l1,r0),[i,j]=pt(l0,r0); return `M${a},${b} A${r1},${r1} 0 0 0 ${e},${f} L${g},${h} A${r0},${r0} 0 0 1 ${i},${j} Z`;};
-  const cnt=Array(13).fill(0); J.forEach(x=>{ if(!x.moonRing) x.houses.forEach(h=>cnt[h]++); });
+  const cnt=Array(13).fill(0), dots=[], ghosts=[]; J.forEach(x=>{ if(!x.moonRing) x.houses.forEach(h=>cnt[h]++); });
   let s=`<circle cx="${cx}" cy="${cy}" r="${R}" fill="${c('--card')}" stroke="${c('--line')}"/>`;
   for(let i=0;i<12;i++){
     const h=(i-NAT.baseSign+12)%12+1, col=c('--'+ELEM[i%4]);
@@ -2463,19 +2471,78 @@ function shadowSvg(id,D,J){
       let d=""; x.lons.forEach((l,i)=>{ const rr=r-(D.samples[i].pos[x.j].retro?4:0); const [px,py]=pt(l,rr); d+=(i?"L":"M")+px+","+py; });
       s+=`<path d="${d}" fill="none" stroke="${col}" stroke-opacity=".38" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" data-x="${key}"/>`;
     }
-    const [ax,ay]=pt(x.lons[0],r), [bx,by]=pt(x.lons[x.lons.length-1],r);
+    const [ax,ay]=pt(x.lons[0],r), [bx,by]=pt(x.lons[x.lons.length-1],r); dots.push({x:ax,y:ay,k:x.k,col}); if(Math.abs(x.net)>2||x.moonRing||x.dist>4) ghosts.push({x:bx,y:by});
     if(Math.abs(x.net)>2||x.moonRing||x.dist>4) s+=`<circle cx="${bx}" cy="${by}" r="6.5" fill="${c('--card')}" stroke="${col}" stroke-width="1.6" stroke-dasharray="2.5 2" data-x="${key}"/><text x="${bx}" y="${by}" text-anchor="middle" dominant-baseline="central" font-size="8" fill="${col}" pointer-events="none">${x.g}</text>`;
     s+=`<circle cx="${ax}" cy="${ay}" r="6.5" fill="${col}" data-x="${key}"/><text x="${ax}" y="${ay}" text-anchor="middle" dominant-baseline="central" font-size="8" fill="#fff" pointer-events="none">${x.g}</text>`;
   });
   [["ASC",NAT.asc],["MC",NAT.mc]].forEach(([l,lon])=>{const [a,b]=pt(lon,rC),[e,f]=pt(lon,rS); s+=`<line x1="${a}" y1="${b}" x2="${e}" y2="${f}" stroke="${c('--accent')}" stroke-width="1.2" stroke-dasharray="3 3" opacity=".6" pointer-events="none"/>`;});
+  s+=sliceNums(pt,rS-8,c,dots.concat(ghosts));
+  s+=nameLabels(dots,c,ghosts);
   s+=`<g id="${id}-now"></g>`;
   return s;
 }
+
+// house number inside every slice (outer corner), shared by both wheels
+function sliceNums(pt,r,c,obs,thr){
+  let s=""; obs=obs||[];
+  for(let i=0;i<12;i++){ const h=(i-NAT.baseSign+12)%12+1;
+    let [x,y]=pt(i*30+4.5,r);
+    let best=-1; for(const o of [4.5,25.5,15,9,21,2.5,27.5]){ const q=pt(i*30+o,r), m=Math.min(99,...obs.map(d=>Math.hypot(d.x-q[0],d.y-q[1]))); if(m>=(thr||16)){ [x,y]=q; break; } if(m>best){best=m;[x,y]=q;} }
+    s+=`<text x="${x}" y="${y}" text-anchor="middle" dominant-baseline="central" font-size="8" font-weight="800" fill="${c('--accent')}" opacity=".9" direction="ltr" stroke="${c('--card')}" stroke-width="2.4" paint-order="stroke" pointer-events="none">${L("H","ب")}${h}</text>`; }
+  return s;
+}
+const pName=k=>L(k,((typeof NOUN_AR!=="undefined"&&NOUN_AR.find(n=>n[0]===k))||[0,k])[1]);
+// planet names next to dots, pushed apart so they never overlap
+function nameLabels(dots,c,ghosts){
+  const boxes=dots.concat(ghosts||[]).map(d=>({x0:d.x-7,x1:d.x+7,y0:d.y-7,y1:d.y+7})), hit=b=>boxes.some(q=>b.x0<q.x1&&b.x1>q.x0&&b.y0<q.y1&&b.y1>q.y0);
+  let s="";
+  dots.forEach(d=>{
+    const t=pName(d.k), w=t.length*(LANG==="ar"?4.2:4.3)+3, hgt=9;
+    const tries=[];
+    for(const dy of [0,-9,9,-18,18,-27,27]) { tries.push([d.x+9,d.y+dy,"start"]); tries.push([d.x-9,d.y+dy,"end"]); }
+    tries.push([d.x,d.y-12,"middle"],[d.x,d.y+12,"middle"]);
+    let pick=null;
+    for(const [x,y,a] of tries){
+      const x0=a==="start"?x:a==="end"?x-w:x-w/2, b={x0,x1:x0+w,y0:y-hgt/2,y1:y+hgt/2};
+      if(b.x0<2||b.x1>398||b.y0<2||b.y1>398) continue;
+      if(!hit(b)){ pick=[x,y,a,b]; break; }
+    }
+    if(!pick){ const x=d.x+9,y=d.y; pick=[x,y,"start",{x0:x,x1:x+w,y0:y-4,y1:y+4}]; }
+    boxes.push(pick[3]);
+    const [x,y,a]=pick, lead=Math.abs(y-d.y)>5||a==="middle";
+    if(lead) s+=`<line x1="${d.x}" y1="${d.y}" x2="${a==="end"?x+1:a==="start"?x-1:x}" y2="${y}" stroke="${d.col}" stroke-width=".7" opacity=".7" pointer-events="none"/>`;
+    s+=`<text x="${x}" y="${y}" direction="ltr" text-anchor="${a}" dominant-baseline="central" font-size="7.5" font-weight="700" fill="${d.col}" stroke="${c('--card')}" stroke-width="2.6" paint-order="stroke" pointer-events="none">${t}</text>`;
+  });
+  return s;
+}
+// "Count for another sign": a reader's houses vs yours
+let othSign=3; try{ const v=+localStorage.getItem("horoscope-oth"); if(v>=0&&v<12&&localStorage.getItem("horoscope-oth")!==null) othSign=v; }catch(e){}
+let othSaid=10;
+function othHtml(id,pos){
+  const yb=LENS.map(([b])=>baseOf(b)[0]), hs=(sg,b)=>(sg-b+12)%12+1;
+  const opts=SIGNS.map((n,i)=>`<option value="${i}"${i===othSign?" selected":""}>${SG[i]} ${n}</option>`).join("");
+  const hopts=[...Array(12).keys()].map(i=>`<option value="${i+1}"${i+1===othSaid?" selected":""}>${ord(i+1)}</option>`).join("");
+  const sg=(othSign+othSaid-1)%12;
+  const conv=L(`Their <b>${ord(othSaid)}</b> house = <b>${SG[sg]} ${SIGNS[sg]}</b>. For you that's: 🌅 <b>${ord(hs(sg,yb[0]))}</b> · ☀️ <b>${ord(hs(sg,yb[1]))}</b> · 🌙 <b>${ord(hs(sg,yb[2]))}</b> (${hn(hs(sg,yb[0]))}).`,
+     `بيته <b>${ord(othSaid)}</b> = <b>${SG[sg]} ${SIGNS[sg]}</b>. بالنسبة لك: 🌅 <b>${ord(hs(sg,yb[0]))}</b> · ☀️ <b>${ord(hs(sg,yb[1]))}</b> · 🌙 <b>${ord(hs(sg,yb[2]))}</b> (${hn(hs(sg,yb[0]))}).`);
+  const rows=PL.map((p,j)=>{ const sgn=signIdx(pos[j].lon), th=hs(sgn,othSign), mine=yb.map(b=>hs(sgn,b));
+    return `<tr data-x="p:${p.k}"><td class="n"><i style="background:${PCOL[p.k]}"></i>${p.g} ${pName(p.k)}${pos[j].retro?" ℞":""}</td><td>${SG[sgn]} ${SIGNS[sgn]}</td><td class="th">${th}</td><td><b>${mine[0]}</b></td><td>${mine[1]}</td><td>${mine[2]}</td></tr>`; }).join("");
+  return `<h3>🔄 ${L("Count for another sign","احسب لبرج آخر")}</h3>
+   <p class="small" style="margin-top:-4px">${L("Watching a reader on YouTube? Pick the sign the reader is talking to. Same planets, different houses: theirs next to yours.","تتابع قارئة على يوتيوب؟ اختر البرج الذي يقرأ له القارئ. الكواكب نفسها والبيوت مختلفة: بيوته بجانب بيوتك.")}</p>
+   <div class="othf"><label>${L("Reading for","يقرأ لبرج")} <select data-oth="sign">${opts}</select></label><label>${L("Says house","يقول البيت")} <select data-oth="said">${hopts}</select></label></div>
+   <p class="othc">${conv}</p>
+   <table class="stay oth"><thead><tr><th>${L("Planet","الكوكب")}</th><th>${L("Sign","البرج")}</th><th>${L("Theirs","بيته")}<br><small>${SG[othSign]}</small></th><th>🌅<br><small>${SG[yb[0]]}</small></th><th>☀️<br><small>${SG[yb[1]]}</small></th><th>🌙<br><small>${SG[yb[2]]}</small></th></tr></thead><tbody>${rows}</tbody></table>
+   <p class="small">${L("🌅 = your Rising houses (best for YouTube “rising sign” readings), ☀️ = your Sun, 🌙 = your Moon. Positions follow the time slider above.","🌅 = بيوت طالعك (الأفضل لقراءات «الطالع» على يوتيوب)، ☀️ = شمسك، 🌙 = قمرك. المواقع تتبع شريط الوقت أعلاه.")}</p>`;
+}
+document.addEventListener("change",e=>{ const t=e.target.closest("[data-oth]"); if(!t) return;
+  if(t.dataset.oth==="sign"){ othSign=+t.value; try{localStorage.setItem("horoscope-oth",othSign);}catch(_){} } else othSaid=+t.value;
+  Object.keys(SHST).forEach(id=>{ if($(id+"-oth")) shadowNow(id); }); });
 function shadowNow(id){
   const st=SHST[id]; if(!st) return; const {D,J}=st, k=+$(id+"-rng").value, S=D.samples[k];
   const cx=200, cy=200, base=NAT.baseLon, pt=(lon,r)=>{const a=(180+(lon-base))*D2R; return [+(cx+r*Math.cos(a)).toFixed(1), +(cy-r*Math.sin(a)).toFixed(1)];};
   const ink=getComputedStyle(document.documentElement).getPropertyValue('--ink').trim();
   $(id+"-now").innerHTML=J.map(x=>{const [px,py]=pt(S.pos[x.j].lon,LANE[x.k]-(S.pos[x.j].retro?4:0)); return `<circle cx="${px}" cy="${py}" r="4.2" fill="${PCOL[x.k]}" stroke="${ink}" stroke-width="1.6" pointer-events="none"/>`;}).join("");
+  if($(id+"-oth")) $(id+"-oth").innerHTML=othHtml(id,S.pos);
   const d=new Date(S.ms);
   $(id+"-lbl").textContent=D.kind==="day"?d.toLocaleTimeString(LOC(),{hour:"numeric",minute:"2-digit"}):d.toLocaleDateString(LOC(),D.kind==="year"?{month:"short",day:"numeric"}:{weekday:"short",month:"short",day:"numeric"})+(D.kind==="week"?" "+d.toLocaleTimeString(LOC(),{hour:"numeric"}):"");
 }
@@ -2501,6 +2568,7 @@ function renderShadow(id,t0,t1,kind){
     <svg viewBox="0 0 400 400" width="100%" style="max-width:480px;display:block;margin:0 auto;touch-action:manipulation" role="img" aria-label="${L("Planet shadows wheel","دائرة ظلال الكواكب")}">${shadowSvg(id,D,J)}</svg>
     <div class="shplay"><button class="pl" id="${id}-play" aria-label="${L("Play","تشغيل")}">▶</button><input type="range" id="${id}-rng" min="0" max="${D.samples.length-1}" value="${now}" aria-label="${L("Move through time","تحرّك عبر الزمن")}"><span id="${id}-lbl" class="lbl2"></span></div>
     <div class="shleg">${J.map(x=>`<span data-x="j:${x.k}:${t0}:${t1}"><i style="background:${PCOL[x.k]}"></i>${x.g}</span>`).join("")}</div>
+    <div class="othbox" id="${id}-oth"></div>
     <div class="decbox">${decanSection(D,J,kind)}</div>
     <h3>${L("Along the way","على طول الطريق")}</h3>
     <div id="${id}-list">${J.map(x=>`<div class="jr" data-x="j:${x.k}:${t0}:${t1}"><div class="jh"><i style="background:${PCOL[x.k]}"></i><b>${x.g} ${x.k}</b>${x.st.length?`<span class="dir b">↻ ${L("changes direction","يغيّر اتجاهه")}</span>`:x.retro0&&!x.moonRing?`<span class="dir b">${L("← backward ℞","→ للخلف ℞")}</span>`:`<span class="dir f">${L("→ forward","← للأمام")}</span>`}</div>
