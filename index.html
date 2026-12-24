@@ -231,7 +231,7 @@ html[dir=rtl] .xl{text-underline-offset:5px}
 .rdate{font-size:1.05rem;margin:2px 0 6px}
 .lensb{background:var(--soft);border-radius:12px;padding:8px 10px;margin:4px 0 8px;font-size:.92rem}
 ul.sky{padding-inline-start:18px;margin:4px 0}ul.sky li{margin:4px 0;cursor:pointer}ul.sky i{color:var(--muted);font-style:normal}
-.seg{margin:8px 0}.seg ul{margin:4px 0;padding-inline-start:18px}.seg li{margin:5px 0;list-style:none;margin-inline-start:-18px}
+.seg{margin:10px 0}.segh{display:flex;flex-wrap:wrap;gap:2px 8px;align-items:baseline;border-bottom:1px solid var(--line);padding-bottom:3px}.segh b{font-size:1.05rem}.segt{color:var(--accent);font-weight:700}.seg ul{margin:4px 0;padding-inline-start:18px}.seg li{margin:5px 0;list-style:none;margin-inline-start:-18px}
 .othbox{margin:10px 0;padding-top:8px;border-top:1px dashed var(--line)}
 .othf{display:flex;flex-wrap:wrap;gap:8px 14px;margin:6px 0}
 .othf select{font:inherit;padding:5px 8px;border-radius:10px;border:1px solid var(--line);background:var(--soft);color:var(--ink)}
@@ -2149,9 +2149,16 @@ function storyHtml(D,J,kind){
   const capN=longS?99:kind==="day"?4:kind==="week"?4:kind==="month"?4:5;
   s+=`<h3>🗓️ ${L("What happens, when","ماذا يحدث ومتى")}</h3><p class="small" style="margin-top:-6px">${L("Every line is a real planet event, with its exact date. 🟢 helpful · 🔴 hard · 🟡 neutral / turning point.","كل سطر حدث فلكي حقيقي بتاريخه الدقيق. 🟢 مساعد · 🔴 صعب · 🟡 محايد / نقطة تحوّل.")}</p>`;
   let hidden=0;
+  const VB=L({Sun:"in the spotlight",Moon:"stirs your feelings",Mercury:"gets busy with talks & papers",Venus:"gets sweeter",Mars:"heats up",Jupiter:"grows",Saturn:"gets serious",Uranus:"gets shaken up",Neptune:"gets dreamy"},{Sun:"تحت الأضواء",Moon:"تتحرك فيه المشاعر",Mercury:"ينشغل بالكلام والأوراق",Venus:"يحلو",Mars:"يشتعل",Jupiter:"ينمو",Saturn:"يصبح جدياً",Uranus:"يهتز بالتغيير",Neptune:"يصبح حالماً"});
+  const ttl=o=>{ const A=h=>HEV[h-1].a, C=t=>LANG==="ar"?t:t.charAt(0).toUpperCase()+t.slice(1);
+    if(o.f==="move") return L(`${C(A(o.e.h))} ${VB[o.x.k]}`,`${A(o.e.h)} ${VB[o.x.k]}`);
+    if(o.f==="turn"){ const h=house(lonOf(o.x.k,jdFromUTCms(o.ms))); return o.e.retro?L(`${C(A(h))} slows down for review`,`${A(h)} يتباطأ للمراجعة`):L(`${C(A(h))} moves forward again`,`${A(h)} يتقدم من جديد`); }
+    if(o.f==="hit"){ const w=L(PKW_EN,PKW_AR)[o.c.n.k]||o.c.n.k; return o.c.a.t==="hard"?L(`Pressure on your ${w}`,`ضغط على ${w}`):o.c.a.t==="easy"?L(`A boost for your ${w}`,`دفعة لـ${w}`):L(`New start for your ${w}`,`بداية جديدة لـ${w}`); }
+    const h=house(o.lon); return o.ecl?L(`Big turning point in ${A(h)}`,`نقطة تحوّل كبيرة في ${A(h)}`):o.ph===0?L(`Fresh start in ${A(h)}`,`بداية جديدة في ${A(h)}`):L(`${C(A(h))} peaks`,`${A(h)} يبلغ ذروته`); };
+  const segTitle=all=>{ const out=[]; all.slice().sort((a,b)=>b.w-a.w).forEach(o=>{ if(o.f==="move"&&o.x.k==="Moon") return; const t=ttl(o); if(out.length<2&&!out.includes(t)) out.push(t); }); return out.length?out.join(" · "):L("Quiet stretch","فترة هادئة"); };
   s+=segs.map(g=>{ const all=E.filter(o=>o.ms>=g.a&&o.ms<g.b), es=all.slice().sort((a,b)=>b.w-a.w).slice(0,capN).sort((a,b)=>a.ms-b.ms); hidden+=all.length-es.length;
     let mood=""; if(kind==="day"||kind==="week"){ const smp=S.find(sm=>sm.ms>=g.a+(g.b-g.a)/2-D.step*DAY/2); if(smp){ const mh=house(smp.pos[1].lon); mood=`<li class="small">🌙 ${L(`Moon in your ${ord(mh)} house (${HEV[mh-1].a}) for most of this part.`,`القمر في بيتك ${ord(mh)} (${HEV[mh-1].a}) معظم هذا الجزء.`)}</li>`; } }
-    return `<div class="seg"><b>${g.n}</b><ul>${es.length?es.map(o=>`<li>${dot(o)} <b>${fdw(o.ms)}</b>: ${evS(o)}</li>`).join(""):`<li class="small">${L("No major planet event: a steady stretch, keep doing what's working.","لا حدث فلكي كبير: فترة ثابتة، استمر فيما ينجح.")}</li>`}${mood}</ul></div>`; }).join("");
+    return `<div class="seg"><div class="segh"><b>${g.n}</b><span class="segt">${segTitle(all)}</span></div><ul>${es.length?es.map(o=>`<li>${dot(o)} <b>${fdw(o.ms)}</b>: ${evS(o)}</li>`).join(""):`<li class="small">${L("No major planet event: a steady stretch, keep doing what's working.","لا حدث فلكي كبير: فترة ثابتة، استمر فيما ينجح.")}</li>`}${mood}</ul></div>`; }).join("");
   if(hidden>0) s+=`<p class="small">${L(`+${hidden} smaller events: switch to <b>Long</b> or open 🗓️ Dates.`,`+${hidden} أحداث أصغر: اختر <b>مفصّل</b> أو افتح 🗓️ التواريخ.`)}</p>`;
   // 4 life areas: only real activity, quiet ones listed once
   const AR=[["Love","❤️",[5,7]],["Work","💼",[6,10]],["Money","💰",[2,8]],["Home","🏠",[4]],["Health","🌿",[1,6]],["Friends","👥",[11]],["Travel","✈️",[3,9]],["Inner","🧘",[12]]];
